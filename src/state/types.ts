@@ -8,6 +8,9 @@ export interface Settings {
   margin: number
   /** 1-50 whole-number precision steps, mapped to px/sec in the scroll engine */
   speed: number
+  /** Opt-in speech-paced scrolling; never starts the microphone on load. */
+  scrollMode: 'classic' | 'voice'
+  speechLanguage: string
   align: Align
   /** mirror left <-> right (beamsplitter rigs) */
   flipX: boolean

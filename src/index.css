@@ -82,3 +82,9 @@ input[type="range"]::-moz-range-thumb {
 .prompter-content ol {
   padding-inline-start: 1.4em;
 }
+
+/* Spoken text recedes into the chosen background. No moving word box, font
+   changes or layout-affecting animation; unread text keeps its original color. */
+.prompter-content [data-voice-read] {
+  opacity: 0.5;
+}
