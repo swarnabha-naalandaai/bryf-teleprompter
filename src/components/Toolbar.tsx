@@ -5,6 +5,9 @@ import AppearanceControl from "./AppearanceControl";
 import ImportButton from "./ImportButton";
 import RangeControl from "./RangeControl";
 import ToolbarButton from "./ToolbarButton";
+import VoiceFollowControl from "./VoiceFollowControl";
+import type { VoiceStatus } from "../engine/useVoiceFollow";
+import type { RecognitionPreview } from "../lib/recognitionPreview";
 import {
   AlignIcon,
   FlipXIcon,
@@ -22,6 +25,11 @@ interface Props {
   fullscreenSupported: boolean;
   onFullscreenToggle: () => void;
   onRewind: () => void;
+  onTogglePlay: () => void;
+  voiceStatus: VoiceStatus;
+  voiceError: string | null;
+  voicePreview: RecognitionPreview;
+  voiceSupportIssue: string | null;
 }
 
 export default function Toolbar({
@@ -29,6 +37,11 @@ export default function Toolbar({
   fullscreenSupported,
   onFullscreenToggle,
   onRewind,
+  onTogglePlay,
+  voiceStatus,
+  voiceError,
+  voicePreview,
+  voiceSupportIssue,
 }: Props) {
   const { state, dispatch } = usePrompter();
   const { settings, playing } = state;
@@ -99,9 +112,9 @@ export default function Toolbar({
         {/* Wraps to a second line on tablet widths rather than scrolling controls
             off the right edge, and stays centred either way. */}
         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 xl:gap-x-3">
-          {/* Groups wrap as units, so a narrow tablet breaks the bar at a seam
-              instead of stranding one slider on its own line. */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          {/* Groups wrap at seams on tablets; controls can also wrap within
+              the wider groups on smaller screens. */}
+          <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
             <button
               type="button"
               aria-label="Move toolbar"
@@ -118,7 +131,7 @@ export default function Toolbar({
             <ToolbarButton
               big
               label={playing ? "Pause" : "Play"}
-              onClick={() => dispatch({ type: "TOGGLE_PLAY" })}
+              onClick={onTogglePlay}
             >
               {playing ? <PauseIcon className="h-9 w-9" /> : <PlayIcon className="h-9 w-9" />}
             </ToolbarButton>
@@ -175,7 +188,7 @@ export default function Toolbar({
             />
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
             <RangeControl
               label={`Text size: ${settings.fontSize}px`}
               value={settings.fontSize}
@@ -188,11 +201,23 @@ export default function Toolbar({
               {...SETTING_LIMITS.margin}
               onChange={(v) => set("margin", v)}
             />
-            <RangeControl
-              label={`Speed: ${settings.speed}`}
-              value={settings.speed}
-              {...SETTING_LIMITS.speed}
-              onChange={(v) => set("speed", v)}
+            {settings.scrollMode !== "voice" && (
+              <RangeControl
+                label={`Speed: ${settings.speed}`}
+                value={settings.speed}
+                {...SETTING_LIMITS.speed}
+                onChange={(v) => set("speed", v)}
+              />
+            )}
+            <VoiceFollowControl
+              enabled={settings.scrollMode === "voice"}
+              language={settings.speechLanguage}
+              status={voiceStatus}
+              error={voiceError}
+              preview={voicePreview}
+              supportIssue={voiceSupportIssue}
+              onModeChange={(enabled) => set("scrollMode", enabled ? "voice" : "classic")}
+              onLanguageChange={(language) => set("speechLanguage", language)}
             />
           </div>
 

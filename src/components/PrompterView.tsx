@@ -1,12 +1,13 @@
-import type { MutableRefObject } from 'react'
-import type { ScriptDoc, Settings } from '../state/types'
+import { memo, type MutableRefObject } from 'react'
+import type { Settings } from '../state/types'
+import { EYE_LINE } from '../engine/useScrollEngine'
 
 interface Props {
   viewportRef: MutableRefObject<HTMLDivElement | null>
   scrollerRef: MutableRefObject<HTMLDivElement | null>
   contentRef: MutableRefObject<HTMLDivElement | null>
   settings: Settings
-  script: ScriptDoc
+  html: string
 }
 
 /**
@@ -15,12 +16,12 @@ interface Props {
  *     └ mirror  (scaleX/scaleY, flips the block in place)
  *        └ content (typography + margins)
  */
-export default function PrompterView({
+export default memo(function PrompterView({
   viewportRef,
   scrollerRef,
   contentRef,
   settings,
-  script,
+  html,
 }: Props) {
   const {
     flipX,
@@ -33,6 +34,11 @@ export default function PrompterView({
     lineHeight,
     fontFamily,
   } = settings
+  // Keep both script endpoints reachable at the voice reading line, including
+  // flipY. The padding still totals one viewport, as it does in classic mode.
+  const startPadding = settings.scrollMode === 'voice'
+    ? (flipY ? 1 - EYE_LINE : EYE_LINE) * 100
+    : 50
 
   return (
     <div
@@ -46,7 +52,8 @@ export default function PrompterView({
             ref={contentRef}
             className="prompter-content relative"
             style={{
-              paddingBlock: '50dvh',
+              paddingBlockStart: `${startPadding}dvh`,
+              paddingBlockEnd: `${100 - startPadding}dvh`,
               paddingInline: `${margin}%`,
               fontSize: `${fontSize}px`,
               fontFamily,
@@ -54,10 +61,10 @@ export default function PrompterView({
               color: textColor,
               textAlign: align,
             }}
-            dangerouslySetInnerHTML={{ __html: script.html }}
+            dangerouslySetInnerHTML={{ __html: html }}
           />
         </div>
       </div>
     </div>
   )
-}
+})

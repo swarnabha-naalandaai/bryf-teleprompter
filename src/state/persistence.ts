@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, SAMPLE_SCRIPT } from './defaults'
+import { SPEECH_LANGUAGES } from '../lib/speechRecognition'
 import type { PrompterState, ScriptDoc, Settings } from './types'
 
 const KEY = 'bryf-teleprompter/v2'
@@ -24,6 +25,14 @@ export function loadState(): PrompterState {
     if (!raw && !legacyRaw) return base
     const parsed = JSON.parse(raw ?? legacyRaw!) as Partial<Persisted>
     const settings = { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) }
+    settings.scrollMode = settings.scrollMode === 'voice' ? 'voice' : 'classic'
+    // Fold the old regional English options into the single English choice.
+    if (settings.speechLanguage === 'en-GB' || settings.speechLanguage === 'en-IN') {
+      settings.speechLanguage = 'en-US'
+    }
+    if (!SPEECH_LANGUAGES.some(({ value }) => value === settings.speechLanguage)) {
+      settings.speechLanguage = DEFAULT_SETTINGS.speechLanguage
+    }
     // Convert the former 1–100 control onto the precise 1–50 scale. Its
     // practical 1–30 range now fills the entire slider.
     settings.speed = legacyRaw

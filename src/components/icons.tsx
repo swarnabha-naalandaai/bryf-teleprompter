@@ -97,6 +97,15 @@ export function PaletteIcon() {
   )
 }
 
+export function MicrophoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true" {...stroke}>
+      <rect x="9" y="3" width="6" height="12" rx="3" />
+      <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" />
+    </svg>
+  )
+}
+
 export function GripIcon() {
   return (
     <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor">

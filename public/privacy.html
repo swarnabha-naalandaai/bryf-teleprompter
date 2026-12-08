@@ -62,7 +62,7 @@
   <body>
     <main>
       <h1>Privacy Policy</h1>
-      <p class="updated">bryf teleprompter — last updated 9 September 2026</p>
+      <p class="updated">bryf teleprompter — last updated 8 December 2026</p>
 
       <p>
         bryf teleprompter is a teleprompter that runs entirely in your browser.
@@ -72,15 +72,18 @@
 
       <h2>What we collect</h2>
       <p>
-        Nothing. The app has no server to send data to. We do not collect
-        personal information, we do not use cookies or tracking pixels, and we
-        run no analytics, advertising or third-party telemetry.
+        We do not collect personal information. The app has no backend to
+        receive your data, uses no cookies or tracking pixels, and runs no
+        analytics, advertising or third-party telemetry. Optional browser
+        speech recognition and Google Drive import involve third-party
+        services as described below.
       </p>
 
       <h2>Where your script lives</h2>
       <p>
         Your script text and your prompter settings — colours, text size,
-        margins, speed, toolbar position — are stored in your browser's
+        margins, speed, toolbar position, guidance mode and speech language —
+        are stored in your browser's
         <code>localStorage</code> on the device you are using. They never leave
         the device. Clearing your browser's site data for this domain deletes
         them permanently, and we hold no copy.
@@ -90,6 +93,34 @@
       <p>
         A <code>.docx</code> file opened through the device file picker is read
         and converted to text in the browser. It is not uploaded anywhere.
+      </p>
+
+      <h2>Voice follow (Beta)</h2>
+      <p>
+        Voice follow is optional and off by default. Enabling the mode alone
+        does not start the microphone: you must press Play and grant any
+        microphone or speech recognition permissions your browser requests.
+        Pausing, rewinding, opening the editor, changing guidance or speech
+        language, leaving the page, or finishing the script stops listening.
+        A remembered beta setting never starts the microphone on page load.
+      </p>
+      <p>
+        This feature uses your browser's Web Speech recognition service. Your
+        browser may send microphone audio to its service provider (for example,
+        Apple or Google) to produce a transcript. Processing, retention and
+        availability are governed by that provider's policies and your device
+        settings; we cannot guarantee offline or on-device recognition.
+      </p>
+      <p>
+        Recognized text is used temporarily in memory to match your position in
+        the script and is discarded when listening stops. A short “Last heard”
+        preview can be viewed in Voice follow settings while listening; it also
+        stays in memory and is cleared when listening stops. Hinglish
+        transliteration and phonetic matching run locally in the browser.
+        The app does not record audio, save transcripts to localStorage, or transmit audio or
+        transcripts to an app-operated server. Your script is not supplied as
+        recognition context to the speech service. The mode and selected
+        language are saved locally with your other settings.
       </p>
 
       <h2>Google Drive import</h2>
@@ -143,8 +174,11 @@
       <p>
         The app loads Google's sign-in and file picker scripts from Google's own
         servers, and only after you tap the Google Drive option. A build with no
-        Google credentials configured never contacts Google at all. Beyond that,
-        the app makes no third-party requests.
+        Google credentials configured does not load those sign-in or picker
+        scripts. The app also loads font styles and font files from Google Fonts.
+        Voice follow may contact the browser vendor's speech service while you
+        are listening, as described above. These services receive the network
+        information normally included in requests, such as your IP address.
       </p>
 
       <h2>Children</h2>

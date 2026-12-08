@@ -5,6 +5,7 @@ import Toolbar from './components/Toolbar'
 import { useGestures, type DragStart } from './engine/useGestures'
 import { EYE_LINE, useScrollEngine } from './engine/useScrollEngine'
 import { useWakeLock } from './engine/useWakeLock'
+import { useVoiceFollow } from './engine/useVoiceFollow'
 import { useFullscreen } from './engine/useFullscreen'
 import { measureParagraphs, visualTops } from './lib/paragraphs'
 import { PrompterProvider, usePrompter } from './state/PrompterContext'
@@ -30,6 +31,29 @@ function Prompter() {
     playing,
     onReachEnd,
   })
+
+  const voice = useVoiceFollow({
+    enabled: settings.scrollMode === 'voice',
+    playing,
+    language: settings.speechLanguage,
+    scriptHtml: script.html,
+    flipY: settings.flipY,
+    layoutKey: [settings.fontSize, settings.margin, settings.lineHeight, settings.fontFamily].join('|'),
+    contentRef,
+    viewportRef,
+    engine,
+    onStop: onReachEnd,
+  })
+
+  const togglePlay = useCallback(() => {
+    if (playing) {
+      voice.stop()
+      dispatch({ type: 'SET_PLAYING', playing: false })
+      return
+    }
+    if (settings.scrollMode === 'voice' && !voice.start()) return
+    dispatch({ type: 'SET_PLAYING', playing: true })
+  }, [dispatch, playing, settings.scrollMode, voice.start, voice.stop])
 
   useWakeLock(playing)
   const { active: fullscreenActive, supported: fullscreenSupported, toggle: toggleFullscreen } = useFullscreen()
@@ -69,9 +93,10 @@ function Prompter() {
         : [...tops].reverse().find((t) => t < current - 4)
 
       if (target === undefined) return
+      voice.reanchor()
       engine.animateTo(target - eye)
     },
-    [engine, settings.flipY],
+    [engine, settings.flipY, voice.reanchor],
   )
 
   const getContext = useCallback((): DragStart => ({ offset: engine.getOffset() }), [engine])
@@ -87,12 +112,18 @@ function Prompter() {
 
   useGestures({
     elementRef: viewportRef,
-    onTap: () => dispatch({ type: 'TOGGLE_PLAY' }),
-    onDragStart: engine.beginScrub,
+    onTap: togglePlay,
+    onDragStart: () => {
+      voice.reanchor()
+      engine.beginScrub()
+    },
     onDrag,
     // finger velocity is screen-space; the offset moves the other way
     onDragEnd: (velocity) => engine.endScrub(-velocity),
-    onWheel: engine.wheel,
+    onWheel: (delta) => {
+      voice.reanchor()
+      engine.wheel(delta)
+    },
     onTwoFingerSwipe: jumpParagraph,
     getContext,
   })
@@ -110,14 +141,21 @@ function Prompter() {
         scrollerRef={scrollerRef}
         contentRef={contentRef}
         settings={settings}
-        script={script}
+        html={voice.html}
       />
 
       <Toolbar
         fullscreenActive={fullscreenActive}
         fullscreenSupported={fullscreenSupported}
         onFullscreenToggle={onFullscreenToggle}
+        onTogglePlay={togglePlay}
+        voiceStatus={voice.status}
+        voiceError={voice.error}
+        voicePreview={voice.preview}
+        voiceSupportIssue={voice.supportIssue}
         onRewind={() => {
+          voice.stop()
+          voice.reanchor()
           dispatch({ type: 'SET_PLAYING', playing: false })
           engine.rewind()
         }}

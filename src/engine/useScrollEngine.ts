@@ -13,6 +13,9 @@ export interface ScrollEngine {
   nudge(delta: number): void
   /** Ease to an absolute offset over `ms`. */
   animateTo(target: number, ms?: number): void
+  /** Follow a speech-matched position without constant-speed drift. */
+  followTo(target: number): void
+  isScrubbing(): boolean
   /** Back to the first line, respecting flipY direction. */
   rewind(): void
   /** Hold auto-advance while the operator drags, without leaving play mode. */
@@ -59,6 +62,7 @@ export function useScrollEngine({
   const animRef = useRef<{ from: number; to: number; start: number; ms: number } | null>(null)
   const scrubRef = useRef(false)
   const momentumRef = useRef(0)
+  const voiceTargetRef = useRef<number | null>(null)
   const wheelTimerRef = useRef<number | undefined>(undefined)
   const prevFlipYRef = useRef(settings.flipY)
 
@@ -122,6 +126,21 @@ export function useScrollEngine({
           scrubRef.current = false
         }
         apply()
+      } else if (playingRef.current && !scrubRef.current && settingsRef.current.scrollMode === 'voice') {
+        // A moving target, rather than a timer: faster speech advances further;
+        // silence/off-script speech leaves the target unchanged and holds still.
+        if (voiceTargetRef.current !== null) {
+          const target = clamp(voiceTargetRef.current)
+          const distance = target - offsetRef.current
+          if (distance !== 0) {
+            // Respond on the first frame and cover 90% of a line change in
+            // about 100ms, instead of trailing speech by several hundred ms.
+            offsetRef.current = Math.abs(distance) < 0.5
+              ? target
+              : offsetRef.current + distance * (1 - Math.exp(-24 * (dt || 1 / 60)))
+            apply()
+          }
+        }
       } else if (playingRef.current && !scrubRef.current) {
         const { speed, fontSize, flipY } = settingsRef.current
         // Tie speed to font size so a given number reads at the same pace at
@@ -142,13 +161,19 @@ export function useScrollEngine({
         apply()
       }
 
-      if (animRef.current || momentumRef.current !== 0 || playingRef.current) {
+      // Speech can keep listening with no animation work while the reader is
+      // silent. followTo wakes the loop as soon as another word matches.
+      const voiceMoving = voiceTargetRef.current !== null &&
+        clamp(voiceTargetRef.current) !== offsetRef.current && !scrubRef.current
+      const autoMoving = playingRef.current &&
+        (settingsRef.current.scrollMode !== 'voice' || voiceMoving)
+      if (animRef.current || momentumRef.current !== 0 || autoMoving) {
         rafRef.current = requestAnimationFrame(tick)
       } else {
         lastTsRef.current = 0
       }
     },
-    [apply],
+    [apply, clamp],
   )
 
   const ensureLoop = useCallback(() => {
@@ -158,10 +183,11 @@ export function useScrollEngine({
     }
   }, [tick])
 
-  // Start/stop the loop with playback.
+  // Start/stop the loop with playback. Never reuse a stale speech target.
   useEffect(() => {
+    if (!playing || settings.scrollMode !== 'voice') voiceTargetRef.current = null
     if (playing) ensureLoop()
-  }, [playing, ensureLoop])
+  }, [playing, settings.scrollMode, ensureLoop])
 
   useEffect(() => {
     return () => {
@@ -202,18 +228,21 @@ export function useScrollEngine({
       getOffset: () => offsetRef.current,
       getMaxScroll: () => maxScrollRef.current,
       setOffset(next) {
+        voiceTargetRef.current = null
         animRef.current = null
         momentumRef.current = 0
         offsetRef.current = clamp(next)
         apply()
       },
       nudge(delta) {
+        voiceTargetRef.current = null
         animRef.current = null
         momentumRef.current = 0
         offsetRef.current = clamp(offsetRef.current + delta)
         apply()
       },
       animateTo(target, ms = 250) {
+        voiceTargetRef.current = null
         momentumRef.current = 0
         animRef.current = {
           from: offsetRef.current,
@@ -223,7 +252,16 @@ export function useScrollEngine({
         }
         ensureLoop()
       },
+      followTo(target) {
+        if (scrubRef.current) return
+        const next = clamp(target)
+        if (voiceTargetRef.current === next && offsetRef.current === next) return
+        voiceTargetRef.current = next
+        ensureLoop()
+      },
+      isScrubbing: () => scrubRef.current,
       beginScrub() {
+        voiceTargetRef.current = null
         animRef.current = null
         momentumRef.current = 0
         scrubRef.current = true
@@ -240,6 +278,7 @@ export function useScrollEngine({
         ensureLoop()
       },
       wheel(delta) {
+        voiceTargetRef.current = null
         animRef.current = null
         momentumRef.current = 0
         scrubRef.current = true
@@ -253,6 +292,7 @@ export function useScrollEngine({
         }, 220)
       },
       rewind() {
+        voiceTargetRef.current = null
         animRef.current = null
         momentumRef.current = 0
         scrubRef.current = false

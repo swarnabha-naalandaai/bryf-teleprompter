@@ -31,6 +31,8 @@ export const DEFAULT_SETTINGS: Settings = {
   margin: 24,
   // This is equivalent to the old speed 12 on the expanded 1–50 scale.
   speed: 20,
+  scrollMode: 'classic',
+  speechLanguage: 'en-US',
   align: 'center',
   flipX: false,
   flipY: false,
