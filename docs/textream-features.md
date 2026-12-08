@@ -8,7 +8,7 @@ implementation of the same word-following interaction, not a port of its code.
 
 ## Included in this change
 
-- **Voice follow (Beta):** recognized script words determine scrolling pace;
+- **Voice follow (Beta), on `/beta` only:** recognized script words determine scrolling pace;
   silence holds position without choosing a speed.
 - **Progressive spoken-text coloring** without a moving word box, and responsive
   line-based positioning at the reading line.

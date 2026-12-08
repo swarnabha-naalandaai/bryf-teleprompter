@@ -6,6 +6,7 @@ import { HINGLISH_LANGUAGE } from '../src/lib/speechRecognition'
 import { installSpeechMock, MockSpeechRecognition } from './speechMock'
 
 beforeEach(() => {
+  window.history.replaceState({}, '', '/beta')
   vi.useFakeTimers()
   installSpeechMock()
   localStorage.clear()
@@ -15,7 +16,10 @@ beforeEach(() => {
   }))
 })
 
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  window.history.replaceState({}, '', '/')
+})
 
 const openSettings = () => fireEvent.click(screen.getByRole('button', { name: 'Voice follow (Beta) settings' }))
 

@@ -8,11 +8,13 @@ import { useWakeLock } from './engine/useWakeLock'
 import { useVoiceFollow } from './engine/useVoiceFollow'
 import { useFullscreen } from './engine/useFullscreen'
 import { measureParagraphs, visualTops } from './lib/paragraphs'
+import { isBetaPath } from './lib/routes'
 import { PrompterProvider, usePrompter } from './state/PrompterContext'
 
 function Prompter() {
-  const { state, dispatch } = usePrompter()
+  const { state, dispatch, betaEnabled } = usePrompter()
   const { settings, script, playing, editorOpen, toast } = state
+  const voiceEnabled = betaEnabled && settings.scrollMode === 'voice'
 
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const scrollerRef = useRef<HTMLDivElement | null>(null)
@@ -33,7 +35,7 @@ function Prompter() {
   })
 
   const voice = useVoiceFollow({
-    enabled: settings.scrollMode === 'voice',
+    enabled: voiceEnabled,
     playing,
     language: settings.speechLanguage,
     scriptHtml: script.html,
@@ -51,9 +53,9 @@ function Prompter() {
       dispatch({ type: 'SET_PLAYING', playing: false })
       return
     }
-    if (settings.scrollMode === 'voice' && !voice.start()) return
+    if (voiceEnabled && !voice.start()) return
     dispatch({ type: 'SET_PLAYING', playing: true })
-  }, [dispatch, playing, settings.scrollMode, voice.start, voice.stop])
+  }, [dispatch, playing, voiceEnabled, voice.start, voice.stop])
 
   useWakeLock(playing)
   const { active: fullscreenActive, supported: fullscreenSupported, toggle: toggleFullscreen } = useFullscreen()
@@ -174,7 +176,7 @@ function Prompter() {
 
 export default function App() {
   return (
-    <PrompterProvider>
+    <PrompterProvider betaEnabled={isBetaPath(window.location.pathname)}>
       <Prompter />
     </PrompterProvider>
   )

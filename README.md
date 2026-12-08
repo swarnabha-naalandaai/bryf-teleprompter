@@ -12,6 +12,18 @@ npm run build      # static bundle in dist/
 npm test           # speech matching, microphone lifecycle, scrolling and UI tests
 ```
 
+- **Normal teleprompter:** `http://localhost:5173/` — classic scrolling only,
+  with no beta button or speech controls.
+- **Beta teleprompter:** `http://localhost:5173/beta` — the same prompter with
+  the opt-in Voice follow beta available. `/beta/` works too.
+
+Scripts and appearance/speed settings are shared. A remembered voice-mode setting
+cannot enable voice following on the normal page, and using the normal page does
+not clear that saved beta preference. Neither page starts the microphone on load.
+
+The production build includes both `dist/index.html` and `dist/beta/index.html`;
+deploy the entire `dist/` directory so the beta page works on static hosts.
+
 ## Toolbar
 
 | Control | What it does |
@@ -27,7 +39,7 @@ npm test           # speech matching, microphone lifecycle, scrolling and UI tes
 | text size | 20–140px |
 | margin | 0–40% of screen width per side |
 | speed | classic mode: 1–50 whole-number steps; 20 matches the previous speed 12 and 50 its former practical maximum of 30, scaled by text size |
-| Voice follow · Beta | opt-in speech-paced scrolling with softly dimmed spoken text, Hindi / English / Hinglish selection and microphone status |
+| Voice follow · Beta | **`/beta` only:** opt-in speech-paced scrolling with softly dimmed spoken text, Hindi / English / Hinglish selection and microphone status |
 | Import | opens a source sheet: device file picker, or Google Drive |
 | pencil | type or paste a script directly |
 
@@ -36,7 +48,7 @@ npm test           # speech matching, microphone lifecycle, scrolling and UI tes
 Inspired by [Textream's word-tracking mode](https://github.com/f/textream), adapted
 for this browser app rather than its native Apple speech APIs.
 
-1. Tap **Voice follow · Beta** in the toolbar, choose the script's speech
+1. Open **`/beta`**, then tap **Voice follow · Beta** in the toolbar, choose the script's speech
    language, read the microphone/privacy notice, and tap **Enable Voice follow beta**.
 2. Press **Play** and allow microphone/speech recognition access. Read the script
    near your current position: already-spoken text and its punctuation stay in

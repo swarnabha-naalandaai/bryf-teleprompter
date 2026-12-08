@@ -43,7 +43,7 @@ export default function Toolbar({
   voicePreview,
   voiceSupportIssue,
 }: Props) {
-  const { state, dispatch } = usePrompter();
+  const { state, dispatch, betaEnabled } = usePrompter();
   const { settings, playing } = state;
   const barRef = useRef<HTMLDivElement | null>(null);
   const grabOffset = useRef(0);
@@ -209,16 +209,18 @@ export default function Toolbar({
                 onChange={(v) => set("speed", v)}
               />
             )}
-            <VoiceFollowControl
-              enabled={settings.scrollMode === "voice"}
-              language={settings.speechLanguage}
-              status={voiceStatus}
-              error={voiceError}
-              preview={voicePreview}
-              supportIssue={voiceSupportIssue}
-              onModeChange={(enabled) => set("scrollMode", enabled ? "voice" : "classic")}
-              onLanguageChange={(language) => set("speechLanguage", language)}
-            />
+            {betaEnabled && (
+              <VoiceFollowControl
+                enabled={settings.scrollMode === "voice"}
+                language={settings.speechLanguage}
+                status={voiceStatus}
+                error={voiceError}
+                preview={voicePreview}
+                supportIssue={voiceSupportIssue}
+                onModeChange={(enabled) => set("scrollMode", enabled ? "voice" : "classic")}
+                onLanguageChange={(language) => set("speechLanguage", language)}
+              />
+            )}
           </div>
 
           <div className="flex items-center gap-1 sm:gap-2">
